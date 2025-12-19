@@ -1,0 +1,78 @@
+### Health
+GET http://localhost:3000/health
+
+### Create reservation1 (room-1, success)
+POST http://localhost:3000/reservations
+Content-Type: application/json
+
+{
+  "resourceId": "room-1",
+  "userId": "u1",
+  "startTime": "2025-12-19T10:00:00Z",
+  "endTime": "2025-12-19T11:00:00Z"
+}
+
+### Create reservation1b (room-1 adjacent slot, success)  [tests end == next start]
+POST http://localhost:3000/reservations
+Content-Type: application/json
+
+{
+  "resourceId": "room-1",
+  "userId": "u2",
+  "startTime": "2025-12-19T11:00:00Z",
+  "endTime": "2025-12-19T12:00:00Z"
+}
+
+### Create reservation2 (room-2, success)
+POST http://localhost:3000/reservations
+Content-Type: application/json
+
+{
+  "resourceId": "room-2",
+  "userId": "u1",
+  "startTime": "2025-12-28T10:00:00Z",
+  "endTime": "2025-12-28T11:00:00Z"
+}
+
+### Create reservation (overlap on room-1 -> should be 409)
+POST http://localhost:3000/reservations
+Content-Type: application/json
+
+{
+  "resourceId": "room-1",
+  "userId": "u3",
+  "startTime": "2025-12-19T10:30:00Z",
+  "endTime": "2025-12-19T11:30:00Z"
+}
+
+### Create reservation (same time as room-1 but different resource room-3 -> should be 201)
+POST http://localhost:3000/reservations
+Content-Type: application/json
+
+{
+  "resourceId": "room-3",
+  "userId": "u4",
+  "startTime": "2025-12-19T10:00:00Z",
+  "endTime": "2025-12-19T11:00:00Z"
+}
+
+### List reservations (all)
+GET http://localhost:3000/reservations
+
+### List reservations filtered by resourceId=room-1 (should return only room-1)
+GET http://localhost:3000/reservations?resourceId=room-1
+
+### List reservations filtered by resourceId=room-2 (should return only room-2)
+GET http://localhost:3000/reservations?resourceId=room-2
+
+### Pagination: room-1 first page (limit=1, offset=0)
+GET http://localhost:3000/reservations?resourceId=room-1&limit=1&offset=0
+
+### Pagination: room-1 second page (limit=1, offset=1)
+GET http://localhost:3000/reservations?resourceId=room-1&limit=1&offset=1
+
+### Delete reservation (paste id)
+DELETE http://localhost:3000/reservations/PASTE_ID_HERE
+
+### Delete reservation (bad uuid -> should be 400)
+DELETE http://localhost:3000/reservations/not-a-uuid
